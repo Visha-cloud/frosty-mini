@@ -1,5 +1,6 @@
 import pytest
 from pytest_bdd import given, when, then, scenarios
+from playwright.sync_api import Page
 
 scenarios("../feature_files/checkout.feature")
 

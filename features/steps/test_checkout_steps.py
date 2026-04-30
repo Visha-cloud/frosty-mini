@@ -4,6 +4,8 @@ from playwright.sync_api import Page
 
 scenarios("../feature_files/checkout.feature")
 
+# Call page object methods here; do not implement them in step definitions.
+# All methods must be implemented in the page object python classes.
 
 @given("I open the home page")
 def open_home_page():

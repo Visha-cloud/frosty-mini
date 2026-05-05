@@ -5,3 +5,4 @@ __pycache__/
 test-results/
 .DS_Store
 .venv/
+reports/

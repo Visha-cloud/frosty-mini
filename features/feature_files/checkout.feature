@@ -1,19 +1,15 @@
-Feature: Checkout
+Feature: Checkout Validation
 
-  Scenario: User adds a random product and books delivery
-    Given I open the home page
-    And I accept cookies
-    When I click on the sign in button
-    And I login with valid credentials
-    When I click on the Book a Delivery button
-    And I enter the postcode
-    Then I should see the postcode success message
-    When I click on the Continue button
-    And I select a random category
-    And I sort the product listing by price order
-    And I add a random product to the basket until the basket total is above £25
-    Then I should see the product added to the basket
-    And the product name, price and quantity should be correct in the basket
-    And I capture the basket total, delivery charge, small basket fee
-    When I proceed to checkout
-    Then the delivery charge and small basket fee should be correct in the shopping basket page
+  Scenario: User validates basket and checkout charges
+    Given the user opens the Iceland website
+    When the user accepts cookies
+    And the user signs in with valid credentials
+    And the user books a delivery slot using postcode
+    And the user selects a random category
+    And the user sorts products by price
+    And the user adds products until basket total exceeds 25 pounds
+    And the user opens the mini cart
+    Then the mini cart should match the added products
+    When the user captures basket charges
+    And the user proceeds to checkout
+    Then delivery charge and small basket fee should be correct

@@ -81,13 +81,16 @@ class BasketPage:
         if not self.cart_drawer.is_visible():
             self.view_basket_btn.click()
             self.cart_drawer.wait_for(state="visible", timeout=5_000)
+            self.page.wait_for_timeout(500)
 
     def _close_cart_drawer(self) -> None:
         """Close the cart drawer if it is open."""
         try:
             if self.cart_drawer.is_visible():
+                log.info("Cart drawer is open — closing it")
                 self.close_drawer_btn.click()
                 self.cart_drawer.wait_for(state="hidden")
+                log.info("Cart drawer closed ✅")
         except Exception as e:
             log.warning("Could not close cart drawer: %s", e)
 
@@ -277,11 +280,13 @@ class BasketPage:
     # ── Teardown ─────────────────────────────────────────────────────────────
 
     def clear_basket(self) -> None:
-        """Navigate to the basket page and remove all products."""
+        """Remove all products from the basket page.
+        Navigates to basket only if not already there.
+        """
         try:
-            self.page.goto(f"{self.base_url}/basket")
-            self.page.wait_for_load_state("domcontentloaded")
-            self.page.wait_for_timeout(3_000)
+            if "/basket" not in self.page.url:
+                self.page.goto(f"{self.base_url}/basket")
+                self.page.wait_for_load_state("domcontentloaded")
 
             if not self.shopping_product_list.is_visible():
                 log.info("Basket already empty ✅")

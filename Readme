@@ -1,0 +1,168 @@
+# frosty-mini — Iceland Checkout Test Suite
+
+Automated end-to-end test for the Iceland website checkout flow using Playwright, pytest-bdd and Python.
+
+---
+
+## Tech Stack
+
+| Tool | Purpose |
+|---|---|
+| [Playwright](https://playwright.dev/python/) | Browser automation |
+| [pytest](https://docs.pytest.org/) | Test runner |
+| [pytest-bdd](https://pytest-bdd.readthedocs.io/) | BDD step definitions |
+| [pytest-playwright](https://pypi.org/project/pytest-playwright/) | Playwright fixtures |
+| [pytest-base-url](https://pypi.org/project/pytest-base-url/) | Base URL management |
+| [python-dotenv](https://pypi.org/project/python-dotenv/) | Environment variable management |
+
+---
+
+## Project Structure
+
+```
+frosty-mini/
+├── constants/
+│   ├── urls.py               # Excluded navigation hrefs
+│   └── test_data.json        # Test data (postcode, threshold)
+├── features/
+│   ├── feature_files/
+│   │   └── checkout.feature  # BDD scenario
+│   └── steps/
+│       └── test_checkout_steps.py  # Step definitions
+├── pages/
+│   ├── home_page.py          # Home page interactions
+│   ├── login_page.py         # Login page interactions
+│   ├── product_page.py       # Product listing interactions
+│   └── basket_page.py        # Basket/cart interactions
+├── utils/
+│   └── helpers.py            # Shared utilities e.g. parse_price
+├── reports/                  # Generated HTML reports (git ignored)
+├── conftest.py               # Fixtures and global configuration
+├── pytest.ini                # pytest settings
+├── requirements.txt          # Python dependencies
+└── .env                      # Credentials (git ignored — never commit)
+```
+
+---
+
+## Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Visha-cloud/frosty-mini
+cd frosty-mini
+```
+
+### 2. Create and activate a virtual environment
+
+```bash
+python -m venv .venv
+
+# Mac/Linux
+source .venv/bin/activate
+
+# Windows
+.venv\Scripts\activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+python -m playwright install
+```
+
+### 4. Set up credentials
+
+Create a `.env` file in the project root — **never commit this file**:
+
+```env
+ICELAND_USERNAME=your_email@example.com
+ICELAND_PASSWORD=your_password
+```
+
+---
+
+## Running the Test
+
+```bash
+pytest --base-url=https://www.iceland.co.uk --headed
+```
+
+| Flag | Purpose |
+|---|---|
+| `--base-url` | Target environment URL |
+| `--headed` | Run with visible browser |
+| `--headless` | Run without browser window (default) |
+
+A HTML report is generated automatically after each run:
+
+```
+reports/report.html
+```
+
+---
+
+## Test Scenario
+
+The test covers the full Iceland checkout flow:
+
+```gherkin
+Given I open the home page
+And I accept cookies
+When I click on the sign in button
+And I login with valid credentials
+And I click on the Book a Delivery button
+And I enter the postcode
+Then I should see the postcode success message
+When I click on the Continue button
+And I select a random category
+And I sort the product listing by price order
+And I add a random product to the basket until the basket total is above £25
+Then I should see the product added to the basket
+And the product name, price and quantity should be correct in the basket
+And I capture the basket total, delivery charge, small basket fee
+When I proceed to checkout
+Then the delivery charge and small basket fee should be correct in the shopping basket page
+```
+
+---
+
+## Test Data
+
+Test data is stored in `constants/test_data.json`:
+
+```json
+{
+  "postcode": "LS9 6JP",
+  "threshold": 25.0
+}
+```
+
+Credentials are loaded from `.env` at runtime and never stored in the codebase.
+
+---
+
+## Page Objects
+
+| Page | Responsibility |
+|---|---|
+| `HomePage` | Navigation, cookies, postcode, delivery booking |
+| `LoginPage` | Login form submission and verification |
+| `ProductPage` | Category selection, sorting, adding products to basket |
+| `BasketPage` | Cart drawer verification, charge capture, checkout |
+
+---
+
+## Logging
+
+All test steps are logged at `INFO` level with file and line number:
+
+```
+INFO     pages.product_page:221: Added 'Fyffes 5 Premium Bananas' | £1.00 | Basket: £1.00
+INFO     pages.basket_page:189: Price verified for 'Fyffes 5 Premium Bananas': £1.00 ✅
+INFO     pages.basket_page:266: Delivery charge verified: £0.00 ✅
+```
+
+Log level and format are configured in `pytest.ini`.

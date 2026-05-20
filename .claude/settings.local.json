@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git -C C:\\\\Users\\\\ryano\\\\source\\\\repos\\\\frosty-mini status --short)",
+      "Bash(git -C C:\\\\Users\\\\ryano\\\\source\\\\repos\\\\frosty-mini diff --stat)"
+    ]
+  }
+}

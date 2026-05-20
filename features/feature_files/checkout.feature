@@ -14,6 +14,6 @@ Feature: Checkout
     And I add a random product to the basket until the basket total is above £25
     Then I should see the product added to the basket
     And the product name, price and quantity should be correct in the basket
-    And I capture the basket total, delivery charge, small basket fee
-    When I proceed to checkout
+    When I capture the basket total, delivery charge, small basket fee
+    And I proceed to checkout
     Then the delivery charge and small basket fee should be correct in the shopping basket page
